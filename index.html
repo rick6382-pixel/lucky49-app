@@ -222,7 +222,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @media(max-width:380px){.machine{transform:scale(.88);transform-origin:top center;margin-bottom:-45px}.machine-ring{width:314px}}
 
 
-/* v14: proportion correction inspired by uploaded reference — spherical globe, lower ball bed, clearer lift intake */
+/* v15: gravity-led ball circulation and visible centre suction sequence */
 .machine{width:min(100%,410px);height:420px}
 .machine-orb{top:72px;width:300px;height:300px;border-radius:50%;}
 .machine-ring{top:54px;width:326px;height:326px;border-radius:50%;}
@@ -239,6 +239,29 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 .mix-ball{width:21px;height:21px;font-size:8px;border-color:#93a5b3;box-shadow:inset -2px -3px 4px #42596a44,0 2px 3px #122a3f55}
 .machine-orb{background:radial-gradient(ellipse 35% 18% at 50% 96%,rgba(255,118,80,.32),transparent 80%),radial-gradient(ellipse at 27% 17%,rgba(255,255,255,.32),transparent 31%),radial-gradient(ellipse at 76% 82%,rgba(52,91,119,.15),transparent 43%),linear-gradient(125deg,rgba(255,255,255,.18),rgba(160,198,220,.025) 30%,rgba(20,43,64,.09) 72%,rgba(255,255,255,.18)) padding-box,conic-gradient(from 215deg,#6f8495,#faffff 9%,#8da3b4 18%,#f9ffff 27%,#738a9c 42%,#f7fcff 58%,#8197a8 73%,#fff 86%,#687f91) border-box;}
 @media(max-width:380px){.machine{transform:scale(.84);transform-origin:top center;margin-bottom:-64px}.machine-ring{width:320px;height:320px}}
+
+
+/* v15: gravity-led rolling, layered intake suction and ball transfer */
+.inner-balls{touch-action:none}
+.mix-ball{
+  background:
+    radial-gradient(circle at 27% 22%,#fff 0 9%,#f8fbfd 20%,#dce5ec 48%,#a7b8c5 72%,#647b8d 100%);
+  box-shadow:inset -3px -4px 5px #334b5e66,inset 2px 2px 3px #fff,0 2px 4px #0b233b66;
+  text-shadow:0 1px 0 #fff;
+}
+.mix-ball.sucking{z-index:12;pointer-events:none}
+@keyframes intakePulse{
+  0%,100%{opacity:.3;transform:translateX(-50%) scaleY(.88)}
+  50%{opacity:.85;transform:translateX(-50%) scaleY(1.08)}
+}
+.machine.is-mixing .lift-track:after{
+  content:"";position:absolute;left:50%;top:100%;width:46px;height:82px;
+  transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.9),rgba(255,120,83,.34) 38%,transparent 74%);
+  animation:intakePulse .55s ease-in-out infinite;
+}
+.machine.is-mixing .machine-orb{filter:brightness(1.035) drop-shadow(0 0 7px #ff8978)}
+.draw-ball.travel{animation:ballRoute 1.05s cubic-bezier(.2,.72,.24,1) forwards}
 
 </style>
 </head>
@@ -336,7 +359,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   for(let n=1;n<=49;n++){
    let b=document.createElement('div');b.className='mix-ball';b.textContent=pad(n);b.dataset.number=n;
    $('innerBalls').append(b);
-   ballPhysics.push({el:b,x:0,y:0,vx:(Math.random()-.5)*4.4,vy:(Math.random()-.5)*4.4,r:12.5,rot:Math.random()*360});
+   ballPhysics.push({el:b,x:0,y:0,vx:0,vy:0,r:10.5,rot:Math.random()*360});
   }
   layoutPhysicsBalls();
  }
@@ -374,16 +397,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
     // Strong upward air from the illuminated lower plenum, strongest near the center.
     const bottomFactor=Math.max(0,Math.min(1,(p.y-h*.30)/(h*.58)));
     const centerFactor=Math.max(0,1-Math.abs(p.x-cx)/(w*.48));
-    const liftJet=bottomFactor*(.34+.42*centerFactor);
-    p.vy -= liftJet*dt;
-    // Recirculating vortex: rise through center, spread outward near the crown,
-    // descend at the glass wall, then roll back along the floor.
-    const swirl=.22 + .08*Math.sin(phase+p.x*.025);
-    p.vx += (-dy/radius)*swirl*dt + (Math.random()-.5)*.23*dt;
-    p.vy += (dx/radius)*swirl*dt + .035*dt;
+    const liftJet=bottomFactor*(.48+.62*centerFactor);
+    // Gravity pulls balls back down; the air jet overcomes it near the lower centre.
+    p.vy += .115*dt - liftJet*dt;
+    // Vortex flow: central updraft, outward crown flow, wall downflow, floor return.
+    const swirl=.30 + .10*Math.sin(phase+p.x*.025);
+    p.vx += (-dy/radius)*swirl*dt + (Math.random()-.5)*.28*dt;
+    p.vy += (dx/radius)*swirl*dt + .045*dt;
     p.vx += Math.sin(phase*1.7+p.y*.035)*.075*dt;
     p.vy += Math.cos(phase*1.3+p.x*.03)*.06*dt;
-    p.vx*=Math.pow(.996,dt);p.vy*=Math.pow(.996,dt);
+    p.vx*=Math.pow(.992,dt);p.vy*=Math.pow(.994,dt);
     p.x+=p.vx*dt;p.y+=p.vy*dt;
     p.rot=(p.rot||0)+(p.vx+p.vy)*1.8*dt;
     const ex=(p.x-cx)/rx,ey=(p.y-cy)/ry,edge=ex*ex+ey*ey;
@@ -410,6 +433,23 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   };
   physicsFrame=requestAnimationFrame(step);
  }
+ async function suckBallIntoCenter(el){
+  if(!el)return;
+  const area=$('innerBalls');
+  const targetX=area.clientWidth/2;
+  const targetY=Math.max(28,area.clientHeight*.20);
+  const fromX=parseFloat(el.style.left)||targetX;
+  const fromY=parseFloat(el.style.top)||area.clientHeight*.75;
+  el.classList.add('sucking');
+  const anim=el.animate([
+   {left:fromX+'px',top:fromY+'px',transform:'translate(-50%,-50%) scale(1) rotate(0deg)',opacity:1},
+   {left:(fromX+(targetX-fromX)*.48)+'px',top:(fromY+(targetY-fromY)*.55)+'px',transform:'translate(-50%,-50%) scale(.78) rotate(180deg)',opacity:1,offset:.58},
+   {left:targetX+'px',top:targetY+'px',transform:'translate(-50%,-50%) scale(.12) rotate(420deg)',opacity:.15}
+  ],{duration:720,easing:'cubic-bezier(.25,.75,.18,1)',fill:'forwards'});
+  await anim.finished.catch(()=>{});
+  el.classList.add('gone');
+  el.classList.remove('sucking');
+ }
  function stopBallPhysics(){physicsRunning=false;cancelAnimationFrame(physicsFrame)}
  function renderDrawSlots(numbers, count){
   $('drawnSlots').innerHTML='';
@@ -426,20 +466,21 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   const nums=shuffle(Array.from({length:49},(_,i)=>i+1)).slice(0,7);
   const machine=$('machine'),ball=$('drawBall');
   machine.classList.add('is-mixing');startBallPhysics();$('machineStatus').textContent='49 顆球正在球體內翻騰攪拌…';say('開獎機攪球中，請稍候。');
-  await sleep(1750);
-  machine.classList.remove('is-mixing');stopBallPhysics();
+  await sleep(2200);
   for(let i=0;i<7;i++){
    const n=nums[i],special=i===6;
    $('machineStatus').textContent=special?'最後一顆特別號正在升球、側邊落下…':`第 ${i+1} 顆一般號碼正在中央升球…`;
+   const inner=$('innerBalls').querySelector(`[data-number="${n}"]`);
+   await suckBallIntoCenter(inner);
    ball.className='draw-ball'+(special?' special':'');ball.textContent=pad(n);
    void ball.offsetWidth;ball.classList.add('travel');
    await sleep(1050);
    ball.className='draw-ball';
-   const inner=$('innerBalls').querySelector(`[data-number="${n}"]`);if(inner)inner.classList.add('gone');
    picked.push(n);render();renderDrawSlots(picked,picked.length);
    $('machineStatus').textContent=special?'特別號已由側邊通道落下！':`第 ${i+1} 顆已落球：${pad(n)}`;
    await sleep(280);
   }
+  machine.classList.remove('is-mixing');stopBallPhysics();
   picked=picked.slice(0,6).sort((a,b)=>a-b).concat(nums[6]);
   render();renderDrawSlots(picked,7);
   $('machineStatus').textContent='本次開球完成：6 個一般號碼＋1 個特別號。';
