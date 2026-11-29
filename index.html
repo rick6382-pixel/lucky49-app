@@ -221,6 +221,25 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 @keyframes globeVibrate{to{filter:brightness(1.025) drop-shadow(0 0 5px #ff8978)}}
 @media(max-width:380px){.machine{transform:scale(.88);transform-origin:top center;margin-bottom:-45px}.machine-ring{width:314px}}
 
+
+/* v14: proportion correction inspired by uploaded reference — spherical globe, lower ball bed, clearer lift intake */
+.machine{width:min(100%,410px);height:420px}
+.machine-orb{top:72px;width:300px;height:300px;border-radius:50%;}
+.machine-ring{top:54px;width:326px;height:326px;border-radius:50%;}
+.machine-top{top:5px;width:150px;height:72px;border-radius:7px 7px 0 0;}
+.machine-neck{top:52px;width:48px;height:78px;}
+.machine-base{width:344px;height:54px;bottom:0;}
+.machine-stand{height:64px;width:140px;bottom:33px;}
+.machine-orb .inner-balls{left:18px;right:18px;top:48px;bottom:8px;clip-path:ellipse(49% 49% at 50% 51%);}
+.machine-orb .lift-track{top:22px;height:174px;width:42px;opacity:.48;border-left-width:3px;border-right-width:3px;background:linear-gradient(90deg,#ffffff50,#9eb2c233 48%,#ffffff50);}
+.inner-cage{opacity:.46;width:92px;height:195px;top:-30px}
+.inner-cage:before,.inner-cage:after{width:2px;opacity:.7}
+.inner-cage b{top:102px;opacity:.45}
+.inner-cage em{top:114px;width:54px;height:46px;opacity:.5}
+.mix-ball{width:21px;height:21px;font-size:8px;border-color:#93a5b3;box-shadow:inset -2px -3px 4px #42596a44,0 2px 3px #122a3f55}
+.machine-orb{background:radial-gradient(ellipse 35% 18% at 50% 96%,rgba(255,118,80,.32),transparent 80%),radial-gradient(ellipse at 27% 17%,rgba(255,255,255,.32),transparent 31%),radial-gradient(ellipse at 76% 82%,rgba(52,91,119,.15),transparent 43%),linear-gradient(125deg,rgba(255,255,255,.18),rgba(160,198,220,.025) 30%,rgba(20,43,64,.09) 72%,rgba(255,255,255,.18)) padding-box,conic-gradient(from 215deg,#6f8495,#faffff 9%,#8da3b4 18%,#f9ffff 27%,#738a9c 42%,#f7fcff 58%,#8197a8 73%,#fff 86%,#687f91) border-box;}
+@media(max-width:380px){.machine{transform:scale(.84);transform-origin:top center;margin-bottom:-64px}.machine-ring{width:320px;height:320px}}
+
 </style>
 </head>
 <body>
